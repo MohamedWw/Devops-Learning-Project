@@ -1,0 +1,32 @@
+name: visitor-cd
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Fetch Code
+        uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+
+      - name: Log in to Docker Hub
+        run: echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u hizdruk --password-stdin
+
+      - name: Build, push and update compose
+        run: |
+          TAG=${GITHUB_SHA::7}
+          for app in backend frontend; do
+            image=hizdruk/visitor-$app:$TAG
+            docker build -t $image ./$app
+            docker push $image
+            sed -i "s|image: hizdruk/visitor-$app:.*|image: $image|" docker-compose.yaml
+          done
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "chore: deploy $TAG [skip ci]"
+          git push
