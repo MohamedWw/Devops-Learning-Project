@@ -1,0 +1,8 @@
+.env
+*.log
+logs/
+__pycache__/
+.pytest_cache/
+.venv/
+test_app.py
+setup.cfg
