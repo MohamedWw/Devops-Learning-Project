@@ -14,7 +14,7 @@ services:
 
   backend:
     build: ./backend
-    image: visitor-backend:latest
+    image: hizdruk/visitor-backend:latest
     environment:
       DB_HOST: db
       DB_NAME: ${DB_NAME}
@@ -32,7 +32,7 @@ services:
 
   frontend:
     build: ./frontend
-    image: visitor-frontend:latest
+    image: hizdruk/visitor-frontend:latest
     ports:
       - "8080:80"
     volumes:
