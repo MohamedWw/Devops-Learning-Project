@@ -1,0 +1,75 @@
+name: visitor-ci
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - feature/ci
+
+  workflow_dispatch:
+
+jobs:
+  # frontend
+  front:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Fetch Code
+        uses: actions/checkout@v7
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Linting
+        run: npm run lint
+
+      - name: Testing
+        run: npm run test      
+
+  # backend
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      LOG_DIR: /tmp/app-logs
+    steps:
+      - name: Fetch Code
+        uses: actions/checkout@v7
+      
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt pytest flake8
+
+      - name: Linting
+        run: flake8 .
+
+      - name: Testing
+        run: python -m pytest -v
+
+  # Github Secrets
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
